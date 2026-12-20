@@ -1,0 +1,32 @@
+name: Compilation Windows
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Préparer le projet
+        run: cmake -B build -A x64
+
+      - name: Compiler
+        run: cmake --build build --config Release --parallel
+
+      - name: Rassembler les fichiers
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path livraison | Out-Null
+          Copy-Item -Recurse "build/PluginGuitare_artefacts/Release/VST3/*.vst3" livraison/
+          Copy-Item "build/PluginGuitare_artefacts/Release/Standalone/*.exe" livraison/
+
+      - name: Mettre le plugin à disposition
+        uses: actions/upload-artifact@v4
+        with:
+          name: Plugin-Guitare-Windows
+          path: livraison/

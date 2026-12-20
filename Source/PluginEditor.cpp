@@ -36,7 +36,7 @@ void PluginGuitareEditor::paint (juce::Graphics& g)
     g.drawText ("PLUGIN GUITARE", getLocalBounds().removeFromTop (50), juce::Justification::centred);
     g.setColour (juce::Colours::grey);
     g.setFont (juce::FontOptions (12.0f));
-    g.drawText ("Version de test 0.1 - Franck Guillaud", getLocalBounds().removeFromBottom (24),
+    g.drawText ("Version de test 0.2 - Franck Guillaud", getLocalBounds().removeFromBottom (24),
                 juce::Justification::centred);
 }
 

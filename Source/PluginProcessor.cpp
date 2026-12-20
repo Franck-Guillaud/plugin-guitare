@@ -67,20 +67,27 @@ void PluginGuitareProcessor::processBlock (juce::AudioBuffer<float>& buffer, juc
     const int nbCanaux = buffer.getNumChannels();
     const int nbEchantillons = buffer.getNumSamples();
 
+    // Une guitare est mono : on rassemble les entrées (la guitare peut être
+    // branchée sur l'entrée 1 ou 2) en un seul signal, puis on l'envoie au
+    // centre, à gauche comme à droite.
+    for (int c = 1; c < juce::jmin (nbCanaux, getTotalNumInputChannels()); ++c)
+        buffer.addFrom (0, 0, buffer, c, 0, nbEchantillons);
+
+    auto* donnees = buffer.getWritePointer (0);
+
     for (int n = 0; n < nbEchantillons; ++n)
     {
         const float g = gainLisse.getNextValue();
         const float v = volumeLisse.getNextValue();
 
-        for (int c = 0; c < nbCanaux; ++c)
-        {
-            auto* donnees = buffer.getWritePointer (c);
-            // Saturation douce, proche d'un overdrive à lampes
-            float x = std::tanh (donnees[n] * g);
-            x = filtreTonalite.processSample (c, x);
-            donnees[n] = x * v;
-        }
+        // Saturation douce, proche d'un overdrive à lampes
+        float x = std::tanh (donnees[n] * g);
+        x = filtreTonalite.processSample (0, x);
+        donnees[n] = x * v;
     }
+
+    for (int c = 1; c < nbCanaux; ++c)
+        buffer.copyFrom (c, 0, buffer, 0, 0, nbEchantillons);
 }
 
 juce::AudioProcessorEditor* PluginGuitareProcessor::createEditor()

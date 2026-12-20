@@ -7,6 +7,7 @@ piloté par un pédalier Roland FC-300.
 
 - **Version 0.1 (test)** : une saturation simple avec trois réglages (Gain, Tonalité, Volume)
   et un interrupteur. Elle sert à valider la chaîne de fabrication.
+- **Version 0.2** : pilote ASIO pour réduire la latence, son de la guitare au centre (mono).
 
 ## Récupérer le plugin
 

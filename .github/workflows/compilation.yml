@@ -3,6 +3,10 @@ name: Compilation Windows
 on:
   push:
     branches: [ main ]
+    paths-ignore:
+      - "captures/**"
+      - "outils/**"
+      - ".github/workflows/apprentissage.yml"
   workflow_dispatch:
 
 jobs:

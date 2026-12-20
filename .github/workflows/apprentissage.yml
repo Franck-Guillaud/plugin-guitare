@@ -1,0 +1,48 @@
+name: Apprentissage du modèle d'ampli
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - "captures/**"
+      - "outils/entrainer.py"
+      - ".github/workflows/apprentissage.yml"
+  workflow_dispatch:
+    inputs:
+      capture:
+        description: "Dossier de capture (ex. captures/blues-junior-vol4)"
+        default: "captures/blues-junior-vol4"
+      passes:
+        description: "Nombre de passes d'apprentissage"
+        default: "100"
+
+jobs:
+  apprentissage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - name: Récupérer le code et les captures
+        uses: actions/checkout@v4
+
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer Neural Amp Modeler (version processeur)
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install neural-amp-modeler
+
+      - name: Apprentissage
+        run: >
+          python outils/entrainer.py
+          "${{ github.event.inputs.capture || 'captures/blues-junior-vol4' }}"
+          "${{ github.event.inputs.passes || '100' }}"
+
+      - name: Mettre le modèle à disposition
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Modele-Blues-Junior
+          path: captures/*/modele/

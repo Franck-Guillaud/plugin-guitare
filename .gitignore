@@ -2,3 +2,5 @@ build/
 .vs/
 .vscode/
 *.user
+captures/*/modele/
+__pycache__/
